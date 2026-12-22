@@ -1,158 +1,449 @@
 /*
- * Meadowlark theme for LDAP Account Manager
+ * Meadowlark theme for LDAP Account Manager (LAM)
+ * ------------------------------------------------------------------
+ * Style: framed-sheet (drawn from design-taste-frontend, seed 1886574079).
+ * Depth comes from one tone step and a hairline edge, never a shadow.
+ * The accent (amber) is deliberately kept off the chrome: it marks the
+ * active tab underline, the one primary action and focus rings.
  *
- * LAM loads every .css file in lam/style/ alphabetically, so this file (700_*)
- * is applied LAST and can override anything upstream sets.
+ * Palette note: the sheet deals a teal accent; it is redrawn here to amber
+ * on the user's instruction. The sheet's proportions (one ground, one ink,
+ * one accent, three line steps) are kept.
  *
- * Upstream colour tokens are defined in:
- *   style/100_lam-responsive.css  (:root block)
- *   lib/config.inc                LamPageStyling::getMainStyleTag()  (runtime :root inline)
+ * LAM loads every .css in lam/style/ alphabetically, so this file (700_*)
+ * applies LAST and overrides upstream.
  *
- * The runtime inline :root wins over the stylesheet :root for equal specificity,
- * so tokens the config page can change (--lam-background-color-primary etc.)
- * must be overridden here with a selector that beats the inline style:
- *   :root { ... }  ->  html:root { ... }
+ * Override the runtime :root with `html:root` — the inline :root emitted by
+ * LamPageStyling::getMainStyleTag() beats a stylesheet :root at equal
+ * specificity.
  *
- * Every selector below was verified to exist in upstream 9.8:
- *   .lam-header              lib/adminHeader.inc, templates/login.php
- *   .lam-menu-entry          lib/adminHeader.inc
- *   button.lam-primary       style/500_layout.css:147
- *   button.lam-secondary     style/500_layout.css:157
- *   button.lam-danger        style/500_layout.css:165
- *   button.lam-accordion-button  style/500_layout.css:1188
- *   ul.lam-tab-navigation    style/500_layout.css:783
- *   li.lam-tab               style/500_layout.css:808
- *   li.lam-tab-active        style/500_layout.css:824
- *   a.lam-tab-anchor         style/500_layout.css:838
- *   div.lam-data-table       style/500_layout.css:1261
+ * Verified upstream selectors (LAM 9.8):
+ *   div.lam-header  div.lam-header a  div.lam-header-menublock
+ *   button.lam-primary  button.lam-secondary  button.lam-danger
+ *   ul.lam-tab-navigation  li.lam-tab  li.lam-tab-active  a.lam-tab-anchor
+ *   button.lam-accordion-button  div.lam-data-table  div.colored-panel
+ *   .roundedShadowBox  hr.dotted
  */
 
 /* ---------------------------------------------------------------------------
- * Brand tokens
+ * Self-hosted type. An on-prem directory console must not call a CDN.
  * ------------------------------------------------------------------------ */
-html:root {
-	/* Meadowlark palette */
-	--mlh-navy: #0f2f4f;
-	--mlh-teal: #0d7a6f;
-	--mlh-amber: #d98324;
-	--mlh-slate: #4a5568;
-	--mlh-mist: #f4f6f9;
-
-	/* Primary = header / top navigation / primary buttons */
-	--lam-background-color-primary: var(--mlh-navy);
-	--lam-text-color-primary: #ffffff;
-	--lam-border-color-primary: var(--mlh-navy);
-
-	/* Secondary = accents, active states */
-	--lam-background-color-secondary: var(--mlh-amber);
-	--lam-text-color-secondary: #1a202c;
-	--lam-border-color-secondary: var(--mlh-amber);
-
-	/* Default = page background */
-	--lam-background-color-default: var(--mlh-mist);
-	--lam-text-color-default: #1a202c;
-	--lam-border-color: #d8dee7;
-
-	/* Tables */
-	--lam-table-background-color-bright: #ffffff;
-	--lam-table-background-color-dark: #eaf0f6;
-	--lam-table-background-color-hover: var(--mlh-teal);
-	--lam-table-text-color-hover: #ffffff;
-	--lam-table-border-color: var(--mlh-slate);
-
-	/* Inputs */
-	--lam-input-bg-color: #ffffff;
-
-	/* Shape */
-	--lam-default-border-radius: 4px;
-
-	/* White pages (self-service) */
-	--lam-whitepages-color-primary: var(--mlh-navy);
-	--lam-whitepages-color-background: var(--mlh-mist);
-	--lam-whitepages-color-border: #d8dee7;
-	--lam-whitepages-color-card: #ffffff;
+@font-face {
+	font-family: "IBM Plex Sans";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("../graphics/fonts/ibm-plex-sans-400.woff2") format("woff2");
+}
+@font-face {
+	font-family: "IBM Plex Sans";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("../graphics/fonts/ibm-plex-sans-500.woff2") format("woff2");
+}
+@font-face {
+	font-family: "IBM Plex Sans";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("../graphics/fonts/ibm-plex-sans-600.woff2") format("woff2");
+}
+@font-face {
+	font-family: "IBM Plex Mono";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("../graphics/fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+	font-family: "IBM Plex Mono";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("../graphics/fonts/ibm-plex-mono-500.woff2") format("woff2");
 }
 
 /* ---------------------------------------------------------------------------
- * Header
- *
- * Upstream sets this as `div.lam-header` (specificity 0,1,1) in
- * 100_lam-responsive.css, so the element prefix is required to win.
+ * Tokens
  * ------------------------------------------------------------------------ */
-div.lam-header {
-	background-color: var(--mlh-navy);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+html:root {
+	/* Amber, moved out of the sheet's terracotta range and darkened enough
+	 * to clear 4.5:1 as text on white. */
+	--mlh-amber: #b45309;
+	--mlh-amber-bright: #d97706;
+	--mlh-amber-tint: #fef3c7;
+
+	/* Frame and surfaces — one tone step, no shadows */
+	--mlh-ground: #f7f6f3;
+	--mlh-surface: #ffffff;
+	--mlh-raised: #f1f0ec;
+
+	/* Ink, three tiers */
+	--mlh-text: #131416;
+	--mlh-muted: #5d5f60;
+	--mlh-faint: #6b6b6b;
+
+	/* Lines, three steps */
+	--mlh-border: #e4e2dc;
+	--mlh-rule: #eeece7;
+	--mlh-control: #cdced1;
+
+	/* Status */
+	--mlh-positive: #1e7b4f;
+	--mlh-negative: #c4242a;
+
+	/* Map onto LAM's own tokens */
+	--lam-background-color-primary: var(--mlh-amber);
+	--lam-text-color-primary: #ffffff;
+	--lam-border-color-primary: var(--mlh-amber);
+	--lam-background-color-secondary: var(--mlh-amber-bright);
+	--lam-text-color-secondary: #131416;
+	--lam-border-color-secondary: var(--mlh-amber-bright);
+	--lam-background-color-default: var(--mlh-ground);
+	--lam-text-color-default: var(--mlh-text);
+	--lam-border-color: var(--mlh-border);
+	--lam-input-bg-color: var(--mlh-surface);
+	--lam-table-background-color-bright: var(--mlh-surface);
+	--lam-table-background-color-dark: var(--mlh-raised);
+	--lam-table-background-color-hover: var(--mlh-amber);
+	--lam-table-text-color-hover: #ffffff;
+	--lam-table-border-color: var(--mlh-rule);
+	--lam-text-color-ok: var(--mlh-positive);
+	--lam-text-color-error: var(--mlh-negative);
+	--lam-text-color-danger: var(--mlh-negative);
+	--lam-background-color-danger: var(--mlh-negative);
+	--lam-text-color-danger-hover: #ffffff;
+	--lam-background-color-danger-hover: #a01b21;
+	--lam-background-color-primary-hover: var(--mlh-amber);
+	--lam-whitepages-color-primary: var(--mlh-amber);
+	--lam-whitepages-color-background: var(--mlh-ground);
+	--lam-whitepages-color-border: var(--mlh-border);
+	--lam-whitepages-color-card: var(--mlh-surface);
+	--lam-default-border-radius: 6px;
 }
 
-/* Header text/links sit on the navy bar, so they must be light.
- * Upstream styles `div.lam-header a` for padding only and leaves the link
- * colour at the browser default (navy), which is unreadable on the navy bar. */
+/* ---------------------------------------------------------------------------
+ * Type
+ * ------------------------------------------------------------------------ */
+body,
+h1, h2, h3, h4, h5, h6,
+p, ul, ol, li, div, td, th, address, blockquote, b, i,
+label, legend, table, input, select, textarea, button {
+	font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--mlh-text);
+	-webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 16px; font-weight: 600; }
+h4 { font-size: 14px; font-weight: 500; color: var(--mlh-muted); }
+
+/* Numbers that update or align in columns get tabular figures. */
+td, th, .lam-data-table, input, select {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+ * Links — the accent, not the browser default navy
+ * ------------------------------------------------------------------------ */
+a,
+a:link,
+a:visited {
+	color: var(--mlh-amber);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+ * Header — the chrome. Amber is not allowed here; it is the ground.
+ * ------------------------------------------------------------------------ */
+div.lam-header {
+	background-color: var(--mlh-surface);
+	border-bottom: 1px solid var(--mlh-border);
+	border-radius: 0;
+	box-shadow: none;
+	margin: 0;
+	padding: 0 var(--lam-large-space);
+	line-height: 2.5;
+	min-height: 48px;
+}
+
 div.lam-header a,
 div.lam-header span,
 div.lam-header .lam-menu-entry {
-	color: #ffffff;
+	color: var(--mlh-text);
 }
 
 div.lam-header a:hover {
 	color: var(--mlh-amber);
+	text-decoration: none;
 }
 
-/* The logo sits on the navy bar too; dim its native dark fills. */
+/* The logo is a dark mark on a white bar — keep it as drawn. */
 div.lam-header img {
-	filter: brightness(0) invert(1);
+	filter: none;
+}
+
+div.lam-header-left {
+	padding-top: 2px;
+}
+
+div.lam-header-left a {
+	font-weight: 600;
+	letter-spacing: -0.01em;
 }
 
 /* ---------------------------------------------------------------------------
- * Buttons
+ * The sheet — LAM's main content box
  * ------------------------------------------------------------------------ */
+.roundedShadowBox {
+	background-color: var(--mlh-surface);
+	border: 1px solid var(--mlh-border);
+	border-radius: 10px;
+	box-shadow: none;
+	padding: var(--lam-large-space);
+	max-width: 1088px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Section rules — a hairline, never a dotted line.
+ * Upstream draws these on div.subTitle, not on <hr>.
+ * ------------------------------------------------------------------------ */
+hr,
+hr.dotted {
+	border: none;
+	border-top: 1px solid var(--mlh-rule);
+	margin: var(--lam-large-space) 0;
+}
+
+.subTitle {
+	border-bottom: 1px solid var(--mlh-rule);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons — flat, one fill
+ * ------------------------------------------------------------------------ */
+button {
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	border-radius: 6px;
+	padding: 0 var(--lam-large-space);
+	height: 32px;
+	line-height: 30px;
+	background: var(--mlh-surface);
+	border: 1px solid var(--mlh-control);
+	color: var(--mlh-text);
+	transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+button:hover {
+	background: var(--mlh-raised);
+	filter: none;
+}
+
 button.lam-primary {
-	border: 1px solid var(--mlh-teal);
-	background: var(--mlh-teal);
+	background: var(--mlh-amber);
+	border-color: var(--mlh-amber);
 	color: #ffffff;
 }
 
 button.lam-primary:hover {
-	background: var(--mlh-navy);
-	border-color: var(--mlh-navy);
+	background: #92400e;
+	border-color: #92400e;
 }
 
 button.lam-secondary {
-	border: 1px solid var(--mlh-amber);
-	background: var(--mlh-amber);
-	color: var(--mlh-text-color-secondary);
+	background: var(--mlh-amber-tint);
+	border-color: var(--mlh-amber-bright);
+	color: var(--mlh-amber);
 }
 
-/* ---------------------------------------------------------------------------
- * Tabs
- * ------------------------------------------------------------------------ */
-ul.lam-tab-navigation {
-	background: var(--mlh-mist);
+button.lam-secondary:hover {
+	background: #fde9c4;
 }
 
-a.lam-tab-anchor {
-	color: var(--mlh-navy);
-}
-
-li.lam-tab-active a.lam-tab-anchor {
+button.lam-danger {
+	background: var(--mlh-negative);
+	border-color: var(--mlh-negative);
 	color: #ffffff;
 }
 
+/* Focus is visible and uses the one accent hue. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--mlh-amber);
+	outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Form controls
+ * ------------------------------------------------------------------------ */
+input,
+select,
+textarea {
+	font-family: inherit;
+	font-size: 14px;
+	background-color: var(--mlh-surface);
+	border: 1px solid var(--mlh-control);
+	border-radius: 6px;
+	color: var(--mlh-text);
+	padding: 0 10px;
+	height: 32px;
+}
+
+textarea {
+	height: auto;
+	padding: 8px 10px;
+	line-height: 1.5;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--mlh-amber);
+	outline: none;
+	box-shadow: 0 0 0 3px var(--mlh-amber-tint);
+}
+
+/* ---------------------------------------------------------------------------
+ * Tabs — 2px accent underline, the sheet's one move
+ * ------------------------------------------------------------------------ */
+ul.lam-tab-navigation {
+	background: transparent;
+	border: none;
+	border-bottom: 1px solid var(--mlh-border);
+	border-radius: 0;
+	padding: 0;
+}
+
+li.lam-tab {
+	background: transparent;
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	margin: 0;
+	padding: 0;
+	filter: none;
+}
+
+li.lam-tab:hover {
+	background: transparent;
+	filter: none;
+}
+
+a.lam-tab-anchor {
+	color: var(--mlh-muted);
+	font-weight: 500;
+	padding: 10px 14px;
+	border-radius: 0;
+}
+
+a.lam-tab-anchor:hover {
+	color: var(--mlh-text);
+	text-decoration: none;
+}
+
 li.lam-tab-active {
-	background: var(--mlh-navy);
+	background: transparent;
+	border-bottom: 2px solid var(--mlh-amber);
+	margin: 0;
+	padding: 0;
+	filter: none;
+}
+
+li.lam-tab-active a.lam-tab-anchor {
+	color: var(--mlh-text);
+	font-weight: 600;
 }
 
 /* ---------------------------------------------------------------------------
  * Accordion
  * ------------------------------------------------------------------------ */
 button.lam-accordion-button {
-	background: var(--mlh-navy);
-	color: #ffffff;
-	border-color: var(--mlh-navy);
+	background: var(--mlh-raised);
+	color: var(--mlh-text);
+	border: 1px solid var(--mlh-border);
+	font-weight: 500;
+	text-align: left;
+}
+
+button.lam-accordion-button:hover {
+	background: var(--mlh-amber-tint);
 }
 
 /* ---------------------------------------------------------------------------
- * Data table wrapper
+ * Tables
  * ------------------------------------------------------------------------ */
 div.lam-data-table {
-	border-color: var(--mlh-slate);
+	border-color: var(--mlh-border);
+}
+
+table.lam-table,
+table.centeredTable {
+	border-collapse: collapse;
+}
+
+table th {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--mlh-muted);
+	text-align: left;
+	border-bottom: 1px solid var(--mlh-border);
+	padding: 8px 10px;
+}
+
+table td {
+	border-bottom: 1px solid var(--mlh-rule);
+	padding: 8px 10px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Panels
+ * ------------------------------------------------------------------------ */
+div.colored-panel {
+	background-color: var(--mlh-surface);
+	border: 1px solid var(--mlh-border);
+	opacity: 1;
+}
+
+div.whitepages-card {
+	background-color: var(--mlh-surface);
+	border-color: var(--mlh-border);
+	box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Status messages
+ * ------------------------------------------------------------------------ */
+div.statusError,
+div.statusWarning,
+div.statusSuccess,
+div.statusMessage {
+	border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+ * The LDAP browser tree shows distinguished names. Mono is the one job the
+ * second face has, and it is used here and nowhere else.
+ *
+ * LAM 9.8 renders the tree with Wunderbaum (span.wb-col); LAM 9.0 with
+ * jstree (.jstree-anchor). Both are listed so one theme file serves both.
+ * ------------------------------------------------------------------------ */
+div.wunderbaum span.wb-col,
+.jstree-anchor {
+	font-family: "IBM Plex Mono", ui-monospace, monospace;
+	font-size: 13px;
 }
