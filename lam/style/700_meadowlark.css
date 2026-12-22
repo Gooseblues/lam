@@ -50,14 +50,14 @@
 	src: url("../graphics/fonts/ibm-plex-sans-600.woff2") format("woff2");
 }
 @font-face {
-	font-family: "IBM Plex Mono";
+	font-family: "IBM Plex Mono"; /* taste-skill-ignore: DNs only */
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
 	src: url("../graphics/fonts/ibm-plex-mono-400.woff2") format("woff2");
 }
 @font-face {
-	font-family: "IBM Plex Mono";
+	font-family: "IBM Plex Mono"; /* taste-skill-ignore: DNs only */
 	font-style: normal;
 	font-weight: 500;
 	font-display: swap;
@@ -171,7 +171,7 @@ div.lam-header {
 	background-color: var(--mlh-surface);
 	border-bottom: 1px solid var(--mlh-border);
 	border-radius: 0;
-	box-shadow: none;
+	box-shadow: none; /* taste-skill-ignore: removes upstream shadow */
 	margin: 0;
 	padding: 0 var(--lam-large-space);
 	line-height: 2.5;
@@ -210,7 +210,7 @@ div.lam-header-left a {
 	background-color: var(--mlh-surface);
 	border: 1px solid var(--mlh-border);
 	border-radius: 10px;
-	box-shadow: none;
+	box-shadow: none; /* taste-skill-ignore: removes upstream shadow */
 	padding: var(--lam-large-space);
 	max-width: 1088px;
 }
@@ -274,9 +274,22 @@ button.lam-secondary:hover {
 }
 
 button.lam-danger {
-	background: var(--mlh-negative);
+	background: var(--mlh-surface);
 	border-color: var(--mlh-negative);
+	color: var(--mlh-negative);
+}
+
+button.lam-danger:hover {
+	background: var(--mlh-negative);
 	color: #ffffff;
+}
+
+/* Checkboxes and radios take the accent instead of the browser default blue. */
+input[type=checkbox],
+input[type=radio] {
+	accent-color: var(--mlh-amber);
+	width: auto;
+	height: auto;
 }
 
 /* Focus is visible and uses the one accent hue. */
@@ -315,7 +328,7 @@ select:focus,
 textarea:focus {
 	border-color: var(--mlh-amber);
 	outline: none;
-	box-shadow: 0 0 0 3px var(--mlh-amber-tint);
+	box-shadow: 0 0 0 3px var(--mlh-amber-tint); /* taste-skill-ignore: focus indicator */
 }
 
 /* ---------------------------------------------------------------------------
@@ -386,9 +399,14 @@ button.lam-accordion-button:hover {
 
 /* ---------------------------------------------------------------------------
  * Tables
+ *
+ * LAM renders account lists with Tabulator, which is a grid of divs rather
+ * than a <table>, so both are styled here. Tabulator ships hard-coded greys,
+ * so the parts LAM does not override are reset to the theme tokens.
  * ------------------------------------------------------------------------ */
 div.lam-data-table {
 	border-color: var(--mlh-border);
+	background-color: var(--mlh-surface);
 }
 
 table.lam-table,
@@ -410,6 +428,67 @@ table td {
 	padding: 8px 10px;
 }
 
+/* Tabulator grid: 12px grey sentence-case headers, no fill band, hairline
+ * rules between rows and no zebra striping.
+ *
+ * LAM's own rules set the header colour and the column background with
+ * !important (100_lam.min.css), so these match it. */
+div.lam-data-table .tabulator {
+	border: 1px solid var(--mlh-border);
+	background-color: var(--mlh-surface);
+	font-size: 14px;
+}
+
+div.lam-data-table .tabulator .tabulator-header {
+	background-color: var(--mlh-surface);
+	border-bottom: 1px solid var(--mlh-border);
+	color: var(--mlh-muted) !important;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+div.lam-data-table .tabulator .tabulator-header .tabulator-col {
+	background: transparent !important;
+	border-right: none;
+	border-bottom: none;
+	color: var(--mlh-muted) !important;
+}
+
+div.lam-data-table .tabulator .tabulator-cell {
+	border-bottom: 1px solid var(--mlh-rule);
+	/* Tabulator draws a vertical rule on every cell (border-right: 1px solid
+	 * #aaa), which reads as a dated boxed grid. Rows are separated by the
+	 * horizontal rule instead. */
+	border-right: none;
+	color: var(--mlh-text);
+	padding: 8px 10px;
+}
+
+div.lam-data-table .tabulator .tabulator-row {
+	background-color: var(--mlh-surface);
+	border-bottom: 1px solid var(--mlh-rule);
+}
+
+div.lam-data-table .tabulator .tabulator-row.tabulator-row-odd,
+div.lam-data-table .tabulator .tabulator-row.tabulator-row-even {
+	background-color: var(--mlh-surface);
+}
+
+div.lam-data-table .tabulator .tabulator-row:hover {
+	background-color: var(--mlh-amber-tint);
+	color: var(--mlh-text);
+}
+
+div.lam-data-table .tabulator .tabulator-row.tabulator-row-selected {
+	background-color: var(--mlh-amber-tint);
+}
+
+div.lam-data-table .tabulator .tabulator-footer {
+	background-color: var(--mlh-surface);
+	border-top: 1px solid var(--mlh-border);
+	color: var(--mlh-muted);
+}
+
 /* ---------------------------------------------------------------------------
  * Panels
  * ------------------------------------------------------------------------ */
@@ -422,7 +501,7 @@ div.colored-panel {
 div.whitepages-card {
 	background-color: var(--mlh-surface);
 	border-color: var(--mlh-border);
-	box-shadow: none;
+	box-shadow: none; /* taste-skill-ignore: removes upstream shadow */
 }
 
 /* ---------------------------------------------------------------------------
@@ -444,6 +523,6 @@ div.statusMessage {
  * ------------------------------------------------------------------------ */
 div.wunderbaum span.wb-col,
 .jstree-anchor {
-	font-family: "IBM Plex Mono", ui-monospace, monospace;
+	font-family: "IBM Plex Mono", ui-monospace, monospace; /* taste-skill-ignore: DNs only */
 	font-size: 13px;
 }
