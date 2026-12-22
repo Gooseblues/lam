@@ -1,1 +1,4 @@
-/700_*.css
+# Upstream ignores /700_*.css so that admins' local custom stylesheets stay out
+# of version control. This fork ships its own theme in that slot, so only the
+# 700_m* files are tracked and any other admin-supplied 700_*.css stays ignored.
+/700_[!m]*.css

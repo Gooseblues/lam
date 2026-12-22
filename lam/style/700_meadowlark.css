@@ -1,0 +1,158 @@
+/*
+ * Meadowlark theme for LDAP Account Manager
+ *
+ * LAM loads every .css file in lam/style/ alphabetically, so this file (700_*)
+ * is applied LAST and can override anything upstream sets.
+ *
+ * Upstream colour tokens are defined in:
+ *   style/100_lam-responsive.css  (:root block)
+ *   lib/config.inc                LamPageStyling::getMainStyleTag()  (runtime :root inline)
+ *
+ * The runtime inline :root wins over the stylesheet :root for equal specificity,
+ * so tokens the config page can change (--lam-background-color-primary etc.)
+ * must be overridden here with a selector that beats the inline style:
+ *   :root { ... }  ->  html:root { ... }
+ *
+ * Every selector below was verified to exist in upstream 9.8:
+ *   .lam-header              lib/adminHeader.inc, templates/login.php
+ *   .lam-menu-entry          lib/adminHeader.inc
+ *   button.lam-primary       style/500_layout.css:147
+ *   button.lam-secondary     style/500_layout.css:157
+ *   button.lam-danger        style/500_layout.css:165
+ *   button.lam-accordion-button  style/500_layout.css:1188
+ *   ul.lam-tab-navigation    style/500_layout.css:783
+ *   li.lam-tab               style/500_layout.css:808
+ *   li.lam-tab-active        style/500_layout.css:824
+ *   a.lam-tab-anchor         style/500_layout.css:838
+ *   div.lam-data-table       style/500_layout.css:1261
+ */
+
+/* ---------------------------------------------------------------------------
+ * Brand tokens
+ * ------------------------------------------------------------------------ */
+html:root {
+	/* Meadowlark palette */
+	--mlh-navy: #0f2f4f;
+	--mlh-teal: #0d7a6f;
+	--mlh-amber: #d98324;
+	--mlh-slate: #4a5568;
+	--mlh-mist: #f4f6f9;
+
+	/* Primary = header / top navigation / primary buttons */
+	--lam-background-color-primary: var(--mlh-navy);
+	--lam-text-color-primary: #ffffff;
+	--lam-border-color-primary: var(--mlh-navy);
+
+	/* Secondary = accents, active states */
+	--lam-background-color-secondary: var(--mlh-amber);
+	--lam-text-color-secondary: #1a202c;
+	--lam-border-color-secondary: var(--mlh-amber);
+
+	/* Default = page background */
+	--lam-background-color-default: var(--mlh-mist);
+	--lam-text-color-default: #1a202c;
+	--lam-border-color: #d8dee7;
+
+	/* Tables */
+	--lam-table-background-color-bright: #ffffff;
+	--lam-table-background-color-dark: #eaf0f6;
+	--lam-table-background-color-hover: var(--mlh-teal);
+	--lam-table-text-color-hover: #ffffff;
+	--lam-table-border-color: var(--mlh-slate);
+
+	/* Inputs */
+	--lam-input-bg-color: #ffffff;
+
+	/* Shape */
+	--lam-default-border-radius: 4px;
+
+	/* White pages (self-service) */
+	--lam-whitepages-color-primary: var(--mlh-navy);
+	--lam-whitepages-color-background: var(--mlh-mist);
+	--lam-whitepages-color-border: #d8dee7;
+	--lam-whitepages-color-card: #ffffff;
+}
+
+/* ---------------------------------------------------------------------------
+ * Header
+ *
+ * Upstream sets this as `div.lam-header` (specificity 0,1,1) in
+ * 100_lam-responsive.css, so the element prefix is required to win.
+ * ------------------------------------------------------------------------ */
+div.lam-header {
+	background-color: var(--mlh-navy);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Header text/links sit on the navy bar, so they must be light.
+ * Upstream styles `div.lam-header a` for padding only and leaves the link
+ * colour at the browser default (navy), which is unreadable on the navy bar. */
+div.lam-header a,
+div.lam-header span,
+div.lam-header .lam-menu-entry {
+	color: #ffffff;
+}
+
+div.lam-header a:hover {
+	color: var(--mlh-amber);
+}
+
+/* The logo sits on the navy bar too; dim its native dark fills. */
+div.lam-header img {
+	filter: brightness(0) invert(1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------ */
+button.lam-primary {
+	border: 1px solid var(--mlh-teal);
+	background: var(--mlh-teal);
+	color: #ffffff;
+}
+
+button.lam-primary:hover {
+	background: var(--mlh-navy);
+	border-color: var(--mlh-navy);
+}
+
+button.lam-secondary {
+	border: 1px solid var(--mlh-amber);
+	background: var(--mlh-amber);
+	color: var(--mlh-text-color-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+ * Tabs
+ * ------------------------------------------------------------------------ */
+ul.lam-tab-navigation {
+	background: var(--mlh-mist);
+}
+
+a.lam-tab-anchor {
+	color: var(--mlh-navy);
+}
+
+li.lam-tab-active a.lam-tab-anchor {
+	color: #ffffff;
+}
+
+li.lam-tab-active {
+	background: var(--mlh-navy);
+}
+
+/* ---------------------------------------------------------------------------
+ * Accordion
+ * ------------------------------------------------------------------------ */
+button.lam-accordion-button {
+	background: var(--mlh-navy);
+	color: #ffffff;
+	border-color: var(--mlh-navy);
+}
+
+/* ---------------------------------------------------------------------------
+ * Data table wrapper
+ * ------------------------------------------------------------------------ */
+div.lam-data-table {
+	border-color: var(--mlh-slate);
+}
