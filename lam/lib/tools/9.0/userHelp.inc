@@ -128,12 +128,16 @@ class UserHelp {
 		}
 		// escape the term so it cannot break out of the LDAP filter
 		$escaped = ldap_escape($term, '', LDAP_ESCAPE_FILTER);
-		$filter = '(|(' . $this->getLoginNameAttribute() . '=*' . $escaped . '*)'
+		// Only user accounts. The search suffix is the whole domain in some
+		// profiles, so without this the OR-filter also matches groups,
+		// computers and contacts that happen to share a name.
+		$nameClause = '(|(' . $this->getLoginNameAttribute() . '=*' . $escaped . '*)'
 			. '(cn=*' . $escaped . '*)'
 			. '(displayName=*' . $escaped . '*)'
 			. '(mail=*' . $escaped . '*)'
 			. '(uid=*' . $escaped . '*)'
 			. '(sAMAccountName=*' . $escaped . '*))';
+		$filter = $this->getUserOnlyFilter($nameClause);
 		$attributes = array_merge(self::LOGIN_ATTRIBUTES, [
 			'cn',
 			'displayname',
@@ -173,6 +177,33 @@ class UserHelp {
 			}
 		}
 		return $result;
+	}
+
+	/**
+	 * Returns the LDAP filter that restricts a search to user accounts.
+	 *
+	 * The account type filter is not enough on its own: when the profile's
+	 * user suffix covers the whole domain, a name filter also matches
+	 * groups, computers and contacts. This narrows the result to accounts
+	 * a person can log in with.
+	 *
+	 * @param string $nameClause the name matching filter
+	 * @return string LDAP filter
+	 */
+	private function getUserOnlyFilter(string $nameClause): string {
+		if ($_SESSION['ldap']->isActiveDirectory()) {
+			// LAM's own definition of a user account (windowsUser module):
+			// a user that is not a machine account.
+			return '(&(objectClass=user)(!(objectClass=computer))' . $nameClause . ')';
+		}
+		// Other directories have no single object class for a user, so
+		// require one of the login attributes to be present instead.
+		// Groups and computers do not carry them.
+		//
+		// Negative objectClass filters are avoided on purpose: a directory
+		// that does not define a class (computer, contact) makes the
+		// negated filter match nothing at all.
+		return '(&(|(uid=*)(sAMAccountName=*)(userPrincipalName=*))' . $nameClause . ')';
 	}
 
 	/**

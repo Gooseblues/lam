@@ -22,7 +22,7 @@
 /* ---------------------------------------------------------------------------
  * Type — one step up from the desktop scale.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	body {
 		font-size: 16px;
 		line-height: 1.55;
@@ -71,7 +71,7 @@
 /* ---------------------------------------------------------------------------
  * Controls — a fingertip is about 44px.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	button,
 	input,
 	select,
@@ -111,7 +111,7 @@
  * The account list — a table of six columns is unreadable at 390px wide.
  * Each row becomes a card.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	/* LAM's own list view uses a responsive table for the plain <table> case.
 	 * Tabulator is a grid of divs, so it needs its own treatment. */
 	table.responsive-table thead {
@@ -159,7 +159,7 @@
  * Header — the desktop bar holds the logo, the account type menu and the
  * tools menu on one line. On a phone it wraps into a block.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	div.lam-header {
 		line-height: 1.6;
 		min-height: 0;
@@ -192,7 +192,7 @@
  * The sheet — the main content box loses its desktop max-width and its
  * side padding on a phone.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	.roundedShadowBox {
 		padding: 0.75rem;
 		border-radius: 8px;
@@ -221,7 +221,7 @@
  * User help tool — this page is used on a phone, so it gets the largest
  * treatment of any page.
  * ------------------------------------------------------------------------ */
-@media only screen and (max-width: 40.0625em) {
+@media only screen and (max-width: 40.0625em), (pointer: coarse) {
 	.lam-userhelp-search {
 		width: 100%;
 	}
