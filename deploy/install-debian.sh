@@ -169,7 +169,35 @@ a2enconf lam-style-cache >/dev/null 2>&1 || true
 apache2ctl configtest
 
 # ---------------------------------------------------------------------------
-# 6. restart
+# 6. the aduc.meadowlark.org vhost
+#
+# DNS already points aduc.meadowlark.org at this host. Without a vhost the
+# name lands on the catch-all and serves nothing useful.
+# ---------------------------------------------------------------------------
+echo "-- installing the aduc.meadowlark.org vhost"
+install -m 644 -o root -g root "$SCRIPTDIR/apache/aduc-vhost.conf" \
+	/etc/apache2/sites-available/aduc.meadowlark.org.conf
+a2ensite aduc.meadowlark.org >/dev/null 2>&1 || true
+if ! apache2ctl configtest 2>&1 | grep -q 'Syntax OK'; then
+	echo "ERROR: the vhost does not parse - disabling it and leaving the catch-all in place" >&2
+	a2dissite aduc.meadowlark.org >/dev/null 2>&1 || true
+	apache2ctl configtest
+fi
+
+# ---------------------------------------------------------------------------
+# 7. firewall
+#
+# ufw denies incoming traffic by default and port 80 is not open, so the
+# name resolves but nothing reaches Apache. The rule matches the existing
+# 22 and 8080 rules.
+# ---------------------------------------------------------------------------
+if command -v ufw >/dev/null 2>&1; then
+	echo "-- opening port 80"
+	ufw allow 80/tcp comment 'LAM Account Manager' >/dev/null || true
+fi
+
+# ---------------------------------------------------------------------------
+# 8. restart
 # ---------------------------------------------------------------------------
 echo "-- restarting Apache"
 systemctl restart apache2

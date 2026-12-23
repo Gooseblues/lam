@@ -14,6 +14,7 @@ Deploying this fork onto a packaged LAM install (Debian/Ubuntu).
 | `lam/lib/tools/9.0/` | The LAM 9.0 build of the same tool. 9.0's `parseHtml()` takes a fifth `$scope` argument that 9.8's does not, so the two builds cannot share a file. |
 | `lam/templates/main.php` | Redirects to the User help tool after login. |
 | `lam/config/config.cfg.sample` | `sessionTimeout`, `logLevel` and `passwordMinLength` as integers. |
+| `deploy/apache/aduc-vhost.conf` | Apache vhost so `aduc.meadowlark.org` serves LAM. DNS for that name already points at the LAM host. |
 
 ## Install
 
@@ -26,6 +27,37 @@ sudo ./deploy/install-debian.sh
 It backs up what it touches to `/root/lam-backup-<date>/`, installs the
 theme and the tool, patches `templates/main.php`, fixes the int-typed
 settings, configures Apache and restarts it.
+
+## The aduc.meadowlark.org vhost
+
+`aduc.meadowlark.org` already resolves to the LAM host, so without a vhost
+the name lands on the catch-all (`000-default.conf`) and serves an empty
+`/var/www/html`.
+
+`deploy/apache/aduc-vhost.conf` gives that name LAM at the root:
+
+```
+http://aduc.meadowlark.org/             -> the LAM login page
+http://aduc.meadowlark.org/lam/         -> the same, for older links
+```
+
+**It uses `DocumentRoot`, not `Alias /`.** An Apache alias only matches at a
+path boundary, so `Alias / /usr/share/ldap-account-manager` matches the bare
+root and nothing below it — `/templates/login.php` comes back 404 while
+`/` returns 403. `DocumentRoot` maps the whole tree.
+
+Both depths work because LAM builds its links relative to the page: it
+works out the prefix by testing `is_file()` from the script's own
+directory, so `templates/login.php` uses `..` either way and reaches the
+webroot from `/templates/` as well as from `/lam/templates/`.
+
+The vhost also adds `%{Host}i` to the access log through a named
+`LogFormat`. `CustomLog` cannot carry the extra field inline — that is a
+syntax error and Apache refuses to start.
+
+**ufw blocks port 80 by default** on the LAM host, so the name resolves
+but nothing reaches Apache. The install script opens it with
+`ufw allow 80/tcp`, matching the existing 22 and 8080 rules.
 
 ## After a package upgrade
 
