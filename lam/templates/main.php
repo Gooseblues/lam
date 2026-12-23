@@ -91,6 +91,19 @@ if (($new_suffs !== []) && checkIfWriteAccessIsAllowed()) {
 	exit();
 }
 
+// Meadowlark: the User help tool is the landing page.
+//
+// The tool does the two things an administrator does most often from a
+// phone - unlock an account and reset a password - so it is the most useful
+// first screen after login. It is only used when the logged-in user would
+// actually be allowed to open it; otherwise the normal type list is shown.
+if (($_SESSION['config']->isToolActive('toolUserHelp'))
+		&& checkIfWriteAccessIsAllowed()
+		&& checkIfPasswordChangeIsAllowed()) {
+	metaRefresh("tools/userHelp.php");
+	exit();
+}
+
 if (count($types) > 0) {
 	foreach ($types as $type) {
 		if ($type->isHidden()) {

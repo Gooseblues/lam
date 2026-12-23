@@ -1,4 +1,11 @@
 # Upstream ignores /700_*.css so that admins' local custom stylesheets stay out
-# of version control. This fork ships its own theme in that slot, so only the
-# 700_m* files are tracked and any other admin-supplied 700_*.css stays ignored.
+# of version control. This fork ships its own theme in those slots, so only the
+# meadowlark files are tracked and any other admin-supplied 700_*.css or
+# 750_*.css stays ignored.
+#
+# 700_m* is the desktop theme, 750_m* is the mobile override that loads after
+# it. Both are tracked.
+!/700_m*.css
+!/750_m*.css
 /700_[!m]*.css
+/750_[!m]*.css

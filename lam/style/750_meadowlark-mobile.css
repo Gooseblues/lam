@@ -1,0 +1,273 @@
+/*
+ * Meadowlark — mobile overrides
+ * ---------------------------------------------------------------------------
+ * Appended to 700_meadowlark.css. LAM loads every .css in lam/style/
+ * alphabetically, so this file applies LAST and overrides upstream.
+ *
+ * The problem this solves: LAM is laid out for a desktop browser. On a phone
+ * the base type is 14px, the controls are 32px tall and the body keeps the
+ * desktop's 2rem side padding. The result is a page you can read but not
+ * comfortably touch.
+ *
+ * What changes on a phone:
+ *   - the base type scales up (14px -> 16px, headings one step larger)
+ *   - every control is at least 44px tall, the size of a fingertip
+ *   - the body padding tightens so content is not squeezed into a gutter
+ *   - the account list switches from a table to stacked cards
+ *   - the header bar collapses to two lines instead of overflowing
+ *
+ * The breakpoint is LAM's own mobile breakpoint, 40.0625em.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Type — one step up from the desktop scale.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	body {
+		font-size: 16px;
+		line-height: 1.55;
+		/* the desktop's 2rem side padding leaves too little room on a phone */
+		padding: 0.5rem 0.75rem 2rem 0.75rem;
+	}
+
+	h1 { font-size: 22px; }
+	h2 { font-size: 19px; }
+	h3 { font-size: 17px; }
+	h4 { font-size: 15px; }
+
+	/* the table and grid type is set in absolute pixels, so it does not
+	 * follow the body size up on its own */
+	table th {
+		font-size: 13px;
+		padding: 8px 8px;
+	}
+
+	table td {
+		font-size: 15px;
+		padding: 8px 8px;
+	}
+
+	div.lam-data-table .tabulator {
+		font-size: 16px;
+	}
+
+	div.lam-data-table .tabulator .tabulator-header {
+		font-size: 13px;
+	}
+
+	div.lam-data-table .tabulator .tabulator-cell {
+		font-size: 16px;
+		padding: 10px 8px;
+	}
+
+	/* DNs in the tree are the one place mono is right, but at 13px they are
+	 * unreadable on a phone */
+	div.wunderbaum span.wb-col,
+	.jstree-anchor {
+		font-size: 14px;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Controls — a fingertip is about 44px.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	button,
+	input,
+	select,
+	textarea {
+		font-size: 16px; /* 16px also stops iOS Safari zooming the page on focus */
+		height: 44px;
+		line-height: 42px;
+	}
+
+	textarea {
+		height: auto;
+		line-height: 1.5;
+	}
+
+	/* a select renders its own arrow, so the text needs to clear it */
+	select {
+		padding-right: 28px;
+	}
+
+	button {
+		padding: 0 1rem;
+		line-height: 42px;
+	}
+
+	/* the checkbox and radio are positioned by their box, not their text,
+	 * so they keep their own size */
+	input[type=checkbox],
+	input[type=radio] {
+		height: auto;
+		line-height: normal;
+		width: 22px;
+		height: 22px;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * The account list — a table of six columns is unreadable at 390px wide.
+ * Each row becomes a card.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	/* LAM's own list view uses a responsive table for the plain <table> case.
+	 * Tabulator is a grid of divs, so it needs its own treatment. */
+	table.responsive-table thead {
+		display: none;
+	}
+
+	table.responsive-table tr {
+		display: block;
+		margin-bottom: 0.75rem;
+		border: 1px solid var(--mlh-border);
+		border-radius: 8px;
+		padding: 0.25rem 0;
+	}
+
+	table.responsive-table td {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+		border-bottom: none;
+		padding: 6px 12px;
+		text-align: right;
+	}
+
+	/* the label column carries the attribute name */
+	table.responsive-table td:before {
+		content: attr(data-label);
+		font-weight: 500;
+		color: var(--mlh-muted);
+		text-align: left;
+		flex: 0 0 auto;
+	}
+
+	/* Tabulator: let the row scroll sideways rather than squash it */
+	div.lam-data-table .tabulator .tabulator-tableHolder {
+		overflow-x: auto;
+	}
+
+	div.lam-data-table .tabulator .tabulator-row {
+		min-height: 44px;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Header — the desktop bar holds the logo, the account type menu and the
+ * tools menu on one line. On a phone it wraps into a block.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	div.lam-header {
+		line-height: 1.6;
+		min-height: 0;
+		padding: 0.25rem 0.75rem;
+	}
+
+	div.lam-header-left {
+		padding-top: 4px;
+	}
+
+	/* The menu entries are hidden by upstream on a phone and shown when the
+	 * header carries .lam-header-open (the hamburger toggles it). That is
+	 * correct behaviour - the entries are a drop-down, not a permanent
+	 * block - so the display rule is left alone here.
+	 *
+	 * Only the type is bumped, and only while the menu is open. */
+	div.lam-header.lam-header-open a.lam-menu-entry {
+		font-size: 15px;
+		padding: 6px 0;
+	}
+
+	div.lam-header a,
+	div.lam-header span,
+	div.lam-header .lam-menu-entry {
+		font-size: 15px;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * The sheet — the main content box loses its desktop max-width and its
+ * side padding on a phone.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	.roundedShadowBox {
+		padding: 0.75rem;
+		border-radius: 8px;
+		max-width: 100%;
+	}
+
+	/* LAM stacks a label above its field on a phone. The label should be
+	 * readable, not a caption. */
+	.responsiveLabel {
+		font-size: 14px;
+		padding-bottom: 2px;
+	}
+
+	.responsiveField {
+		padding-bottom: 8px;
+	}
+
+	/* a row's columns become full width, so the fields get room */
+	.column,
+	.columns {
+		width: 100%;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * User help tool — this page is used on a phone, so it gets the largest
+ * treatment of any page.
+ * ------------------------------------------------------------------------ */
+@media only screen and (max-width: 40.0625em) {
+	.lam-userhelp-search {
+		width: 100%;
+	}
+
+	.lam-userhelp-result {
+		display: block;
+		width: 100%;
+		text-align: left;
+		height: auto;
+		min-height: 48px;
+		padding: 0.75rem 1rem;
+		white-space: normal;
+		line-height: 1.4;
+		font-size: 16px;
+	}
+
+	.lam-userhelp-badge {
+		display: inline-block;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--mlh-muted);
+		background-color: var(--mlh-raised);
+	}
+
+	.lam-userhelp-badge-locked {
+		color: var(--mlh-amber);
+		background-color: var(--mlh-amber-tint);
+	}
+
+	/* a DN is rarely what you need on a phone */
+	.lam-userhelp-dn {
+		display: none;
+	}
+
+	.lam-userhelp-action {
+		width: 100%;
+		height: 48px;
+	}
+
+	.lam-userhelp-search {
+		margin-top: 0.5rem;
+	}
+
+	.lam-userhelp-badge {
+		margin: 0.35rem 0 0 0;
+	}
+}
