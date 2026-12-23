@@ -275,6 +275,7 @@ echo '<input type="hidden" name="sec_token" value="' . htmlspecialchars($_SESSIO
 echo '<input type="hidden" name="selectedDn" id="selectedDn" value="' . htmlspecialchars($selectedDn) . '">';
 echo '<input type="hidden" name="userHelpAction" id="userHelpAction" value="">';
 echo '<div class="smallPaddingContent">';
-parseHtml(null, $container, [], false);
+// LAM 9.0's parseHtml() takes a scope as 5th argument
+parseHtml(null, $container, [], false, 'user');
 echo '</div>';
 echo '</form>';

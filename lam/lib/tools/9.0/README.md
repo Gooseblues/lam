@@ -3,6 +3,14 @@
 These files are the LAM **9.0** build of the User help tool. The 9.8 build
 lives one directory up in `lib/tools/`.
 
+**Status (Dec 2026):** the MLH802 instance at `/lam` was upgraded from the
+packaged LAM 9.0 to the upstream LAM **9.8** Debian package, so it now runs
+the 9.8 build in `lib/tools/`. This 9.0 copy is kept for reference and for
+anyone still on a packaged 9.0 install - it is not deployed anywhere.
+
+The single most important difference to know: 9.0's `parseHtml()` takes a
+fifth `$scope` argument, 9.8's does not.
+
 Both are installed from the same source of truth; this copy exists because
 the packaged Debian/Ubuntu install of LAM 9.0 is still in use on some hosts
 and the tool must run there too.
