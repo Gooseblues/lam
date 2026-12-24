@@ -95,12 +95,36 @@ for path in sys.argv[1:]:
 PYEOF
 
 # ---------------------------------------------------------------------------
+# the virtual host setting
+#
+# config.inc and mainmanage.php are owned by the package, so the upgrade
+# reverts the virtual host setting along with the landing page redirect.
+# ---------------------------------------------------------------------------
+echo "-- re-applying the virtual host setting"
+SCRIPTDIR="$(cd "$(dirname "$0")" && pwd)"
+# the fork checkout, two levels up from deploy/
+FORK="$(cd "$SCRIPTDIR/.." && pwd)"
+python3 "$SCRIPTDIR/patch/apply-vhost-setting.py" "$WEBROOT"
+
+# ---------------------------------------------------------------------------
 # Apache
 # ---------------------------------------------------------------------------
 echo "-- checking the Apache cache header"
 a2enmod headers >/dev/null 2>&1 || true
 a2enconf lam-style-cache >/dev/null 2>&1 || true
 apache2ctl configtest
+
+# ---------------------------------------------------------------------------
+# the virtual host reconciler
+#
+# It is not owned by the package either - but it lives in /usr/local/sbin,
+# so an upgrade leaves it alone. It is still re-installed here so that a
+# fresh host and an upgraded host end up the same.
+# ---------------------------------------------------------------------------
+echo "-- reinstalling the virtual host reconciler"
+install -m 755 -o root -g root "$FORK/lam/deploy/lam-vhost-helper" /usr/local/sbin/lam-vhost-helper
+install -m 644 -o root -g root "$FORK/lam/deploy/cron.d/lam-vhost" /etc/cron.d/lam-vhost
+/usr/local/sbin/lam-vhost-helper || true
 
 systemctl restart apache2
 sleep 3

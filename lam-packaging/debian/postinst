@@ -83,6 +83,25 @@ if [ "$1" = "configure" ]; then
                ;;
        esac
    done
+   db_get "ldap-account-manager/vhost"
+   vhost="$RET"
+   if [ -n "$vhost" ]; then
+       # store it in LAM's configuration and let the reconciler write the vhost
+       if [ -f /var/lib/ldap-account-manager/config/config.cfg ]; then
+           /usr/bin/php -r '
+$file = "/var/lib/ldap-account-manager/config/config.cfg";
+$vhost = $argv[1];
+$data = json_decode(file_get_contents($file), true);
+if (is_array($data)) {
+    $data["virtualHost"] = $vhost;
+    file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT));
+}
+' "$vhost" 2>/dev/null || true
+       fi
+       if [ -x /usr/local/sbin/lam-vhost-helper ]; then
+           /usr/local/sbin/lam-vhost-helper || true
+       fi
+   fi
    db_get "ldap-account-manager/restart-webserver"
    if [ "$RET" = "true" ]; then
        for server in $restart; do

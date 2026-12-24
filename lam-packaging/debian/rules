@@ -64,6 +64,8 @@ install:
 	cp -r templates debian/ldap-account-manager/usr/share/ldap-account-manager/
 
 	install -D --mode=755 lib/lamdaemon.pl debian/ldap-account-manager-lamdaemon/usr/share/ldap-account-manager/lib/lamdaemon.pl
+	install -D --mode=755 deploy/lam-vhost-helper debian/ldap-account-manager/usr/local/sbin/lam-vhost-helper
+	install -D --mode=644 deploy/cron.d/lam-vhost debian/ldap-account-manager/etc/cron.d/lam-vhost
 	install -D --mode=755 debian/README-lamdaemon.Debian debian/ldap-account-manager-lamdaemon/usr/share/doc/ldap-account-manager-lamdaemon/README.Debian
 
 # Build architecture-independent files here.

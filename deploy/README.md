@@ -14,7 +14,9 @@ Deploying this fork onto a packaged LAM install (Debian/Ubuntu).
 | `lam/lib/tools/9.0/` | The LAM 9.0 build of the same tool. 9.0's `parseHtml()` takes a fifth `$scope` argument that 9.8's does not, so the two builds cannot share a file. |
 | `lam/templates/main.php` | Redirects to the User help tool after login. |
 | `lam/config/config.cfg.sample` | `sessionTimeout`, `logLevel` and `passwordMinLength` as integers. |
-| `deploy/apache/aduc-vhost.conf` | Apache vhost so `aduc.meadowlark.org` serves LAM. DNS for that name already points at the LAM host. |
+| `deploy/lam-vhost-helper` | Root helper that keeps Apache in step with LAM's `virtualHost` setting. |
+| `deploy/cron.d/lam-vhost` | Cron job that runs the helper every minute. |
+| `deploy/patch/apply-vhost-setting.py` | Adds the `virtualHost` setting to the packaged LAM. |
 
 ## Install
 
@@ -28,36 +30,30 @@ It backs up what it touches to `/root/lam-backup-<date>/`, installs the
 theme and the tool, patches `templates/main.php`, fixes the int-typed
 settings, configures Apache and restarts it.
 
-## The aduc.meadowlark.org vhost
+## The virtual host
 
-`aduc.meadowlark.org` already resolves to the LAM host, so without a vhost
-the name lands on the catch-all (`000-default.conf`) and serves an empty
-`/var/www/html`.
+The host name LAM is served under is a LAM setting, not a hand written
+Apache file. It lives in LAM's configuration (`virtualHost` in `config.cfg`)
+and is edited on the general settings page.
 
-`deploy/apache/aduc-vhost.conf` gives that name LAM at the root:
+LAM runs as `www-data` and cannot write `/etc/apache2`, so it does not
+write the virtual host itself. A small root helper reads the setting and
+reconciles Apache with it:
 
-```
-http://aduc.meadowlark.org/             -> the LAM login page
-http://aduc.meadowlark.org/lam/         -> the same, for older links
-```
+| File | Purpose |
+|------|---------|
+| `deploy/lam-vhost-helper` | Root helper. Reads `virtualHost` from LAM's config, writes `/etc/apache2/sites-available/lam-vhost.conf`, checks it with `apache2ctl configtest` and reloads Apache. An empty setting removes the virtual host. |
+| `deploy/cron.d/lam-vhost` | Runs the helper every minute, so a change made in LAM takes effect on its own. |
+| `deploy/patch/apply-vhost-setting.py` | Adds the `virtualHost` setting to the packaged LAM. It patches `lib/config.inc` and `templates/config/mainmanage.php`, which the package owns. |
 
-**It uses `DocumentRoot`, not `Alias /`.** An Apache alias only matches at a
-path boundary, so `Alias / /usr/share/ldap-account-manager` matches the bare
-root and nothing below it — `/templates/login.php` comes back 404 while
-`/` returns 403. `DocumentRoot` maps the whole tree.
+The helper only ever writes one file - the one it marks `Managed by LAM.` -
+and it validates the name against a plain host name pattern before using
+it, so it cannot be used to inject arbitrary Apache configuration.
 
-Both depths work because LAM builds its links relative to the page: it
-works out the prefix by testing `is_file()` from the script's own
-directory, so `templates/login.php` uses `..` either way and reaches the
-webroot from `/templates/` as well as from `/lam/templates/`.
-
-The vhost also adds `%{Host}i` to the access log through a named
-`LogFormat`. `CustomLog` cannot carry the extra field inline — that is a
-syntax error and Apache refuses to start.
-
-**ufw blocks port 80 by default** on the LAM host, so the name resolves
-but nothing reaches Apache. The install script opens it with
-`ufw allow 80/tcp`, matching the existing 22 and 8080 rules.
+The access rules are not repeated in the virtual host. The LAM package
+already ships an Apache configuration that denies the json files, `lib/`,
+`help/`, `locale/` and the config directory, and a virtual host is merged
+after that global configuration - repeating the rules would override them.
 
 ## After a package upgrade
 

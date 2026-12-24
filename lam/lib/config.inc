@@ -3209,6 +3209,13 @@ class LAMCfgMain {
 	/** list of hosts which may access LAM Pro self-service */
 	public string $allowedHostsSelfService = '';
 
+	// Meadowlark: virtual host setting (property)
+	/**
+	 * Host name of the Apache virtual host that serves LAM.
+	 * Empty means LAM is only served under its path.
+	 */
+	public string $virtualHost = '';
+
 	/** minimum length for passwords */
 	public int $passwordMinLength = 0;
 
@@ -3352,6 +3359,8 @@ class LAMCfgMain {
 		"passwordMinClasses", "passwordMinSymbol", 'checkedRulesCount',
 		'passwordMustNotContainUser', 'passwordMustNotContain3Chars',
 		'externalPwdCheckUrl',
+		// Meadowlark: virtual host setting (settings list)
+		'virtualHost',
 		'errorReporting', 'allowedHostsSelfService',
 		'license', 'licenseEmailFrom', 'licenseEmailTo', 'licenseWarningType', 'licenseEmailDateSent',
 		'mailServer', 'mailUser', 'mailPassword', 'mailEncryption',

@@ -1,0 +1,166 @@
+#!/bin/bash
+#
+# Reconciles the Apache virtual host that serves LAM.
+#
+# The host name is read from LAM's own configuration file
+# ($CONFIG_FILE, key "virtualHost"). The helper takes no arguments on
+# purpose: it must not be usable to write arbitrary Apache configuration,
+# only to serve LAM under a different name.
+#
+# LAM runs as www-data and cannot write /etc/apache2, so this runs as root
+# from cron. www-data never gets any privilege of its own.
+#
+# An empty host name removes the virtual host.
+#
+# All tools are called with absolute paths: cron runs with a minimal PATH
+# that does not include /usr/sbin.
+
+set -euo pipefail
+
+CONFIG_FILE="${LAM_CONFIG_FILE:-/var/lib/ldap-account-manager/config/config.cfg}"
+WEBROOT="${LAM_WEBROOT:-/usr/share/ldap-account-manager}"
+SITES_AVAILABLE="/etc/apache2/sites-available"
+SITES_ENABLED="/etc/apache2/sites-enabled"
+VHOST_NAME="lam-vhost"
+VHOST_FILE="$SITES_AVAILABLE/$VHOST_NAME.conf"
+MARKER="Managed by LAM."
+
+log() {
+	/usr/bin/printf '%s\n' "$@" >&2
+}
+
+# ---------------------------------------------------------------------------
+# read the host name from LAM's configuration
+# ---------------------------------------------------------------------------
+host=""
+if [ -r "$CONFIG_FILE" ]; then
+	host=$(/usr/bin/php -r '
+$file = $argv[1];
+$data = json_decode(file_get_contents($file), true);
+if (!is_array($data)) {
+	exit(1);
+}
+echo (string)($data["virtualHost"] ?? "");
+' "$CONFIG_FILE") || exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# validate it - only a plain host name is accepted
+# ---------------------------------------------------------------------------
+if [ -n "$host" ]; then
+	if [ "${#host}" -gt 253 ]; then
+		log "ERROR: host name is too long"
+		exit 1
+	fi
+	if ! /usr/bin/printf '%s' "$host" | /usr/bin/grep -Eq '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$'; then
+		log "ERROR: '$host' is not a valid host name"
+		exit 1
+	fi
+fi
+
+# ---------------------------------------------------------------------------
+# remove the virtual host
+# ---------------------------------------------------------------------------
+if [ -z "$host" ]; then
+	removed=0
+	for file in "$SITES_AVAILABLE"/*.conf; do
+		[ -e "$file" ] || continue
+		if /usr/bin/grep -qF "$MARKER" "$file"; then
+			/usr/bin/rm -f "$SITES_ENABLED/$(/usr/bin/basename "$file")" "$file"
+			removed=1
+		fi
+	done
+	if [ "$removed" -eq 1 ]; then
+		if ! /usr/sbin/apache2ctl configtest >/dev/null 2>&1; then
+			log "ERROR: apache2ctl configtest failed after removing the virtual host"
+			exit 1
+		fi
+		/usr/bin/systemctl reload apache2
+		echo "virtual host removed"
+	else
+		echo "no virtual host configured"
+	fi
+	exit 0
+fi
+
+# ---------------------------------------------------------------------------
+# write the virtual host
+#
+# The access rules are not repeated here. The LAM package ships an Apache
+# configuration that already covers the webroot - it denies the json files,
+# lib/, help/, locale/ and the config directory - and it is enabled in
+# /etc/apache2/conf-enabled. Repeating those rules here would override the
+# package ones, because a vhost is merged after the global configuration.
+# Only when that file is missing does this vhost carry its own rules.
+# ---------------------------------------------------------------------------
+/usr/bin/mkdir -p "$SITES_AVAILABLE" "$SITES_ENABLED"
+
+package_conf="/etc/apache2/conf-available/ldap-account-manager.conf"
+if [ -f "$package_conf" ]; then
+	directory_block=""
+else
+	directory_block="	<Directory $WEBROOT>
+		Options +FollowSymLinks
+		AllowOverride None
+		Require all granted
+		DirectoryIndex index.html
+	</Directory>
+"
+fi
+
+backup=""
+if [ -e "$VHOST_FILE" ]; then
+	backup=$(/usr/bin/mktemp)
+	/usr/bin/cp -a "$VHOST_FILE" "$backup"
+fi
+
+/usr/bin/cat > "$VHOST_FILE" <<EOF
+# $MARKER Do not edit by hand - change the "virtualHost" setting in the LAM
+# configuration instead.
+LogFormat "%{Host}i %h %l %u %t \"%r\" %>s %b \"%{Referer}i\" \"%{User-Agent}i\"" lam_vhost
+
+<VirtualHost *:80>
+	ServerName $host
+	ServerAdmin webmaster@localhost
+
+	# LAM at the root of this name.
+	DocumentRoot $WEBROOT
+
+	# The MCP endpoint. The package configuration only aliases it under
+	# /lam/mcp, but here LAM sits at the root of the name.
+	Alias /mcp $WEBROOT/templates/misc/mcp.php
+
+$directory_block
+	ErrorLog \${APACHE_LOG_DIR}/error.log
+	CustomLog \${APACHE_LOG_DIR}/access.log lam_vhost
+</VirtualHost>
+EOF
+
+/usr/bin/chmod 644 "$VHOST_FILE"
+/usr/bin/ln -sf "$VHOST_FILE" "$SITES_ENABLED/$VHOST_NAME.conf"
+
+# drop virtual hosts that LAM wrote earlier under a different name
+for file in "$SITES_AVAILABLE"/*.conf; do
+	[ -e "$file" ] || continue
+	[ "$file" = "$VHOST_FILE" ] && continue
+	if /usr/bin/grep -qF "$MARKER" "$file"; then
+		/usr/bin/rm -f "$SITES_ENABLED/$(/usr/bin/basename "$file")" "$file"
+	fi
+done
+
+if ! /usr/sbin/apache2ctl configtest >/dev/null 2>&1; then
+	log "ERROR: apache2ctl configtest failed, rolling back"
+	/usr/bin/rm -f "$SITES_ENABLED/$VHOST_NAME.conf"
+	if [ -n "$backup" ]; then
+		/usr/bin/cp -a "$backup" "$VHOST_FILE"
+		/usr/bin/ln -sf "$VHOST_FILE" "$SITES_ENABLED/$VHOST_NAME.conf"
+		/usr/bin/rm -f "$backup"
+	else
+		/usr/bin/rm -f "$VHOST_FILE"
+	fi
+	/usr/sbin/apache2ctl configtest >&2 || true
+	exit 1
+fi
+
+/usr/bin/systemctl reload apache2
+echo "virtual host for $host applied"

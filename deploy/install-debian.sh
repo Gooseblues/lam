@@ -30,7 +30,7 @@ if [ ! -d "$WEBROOT" ]; then
 	echo "ERROR: $WEBROOT does not exist" >&2
 	exit 1
 fi
-if [ ! -d "$FORK/lam/style/700_meadowlark.css" ]; then
+if [ ! -f "$FORK/lam/style/700_meadowlark.css" ]; then
 	echo "ERROR: $FORK does not look like the LAM fork" >&2
 	exit 1
 fi
@@ -169,23 +169,31 @@ a2enconf lam-style-cache >/dev/null 2>&1 || true
 apache2ctl configtest
 
 # ---------------------------------------------------------------------------
-# 6. the aduc.meadowlark.org vhost
+# 6. the virtual host
 #
-# DNS already points aduc.meadowlark.org at this host. Without a vhost the
-# name lands on the catch-all and serves nothing useful.
+# The host name lives in LAM's own configuration (config.cfg, key
+# "virtualHost") and is edited on LAM's general settings page. LAM runs as
+# www-data and cannot write /etc/apache2, so a root job reconciles the
+# virtual host from that setting once a minute.
 # ---------------------------------------------------------------------------
-echo "-- installing the aduc.meadowlark.org vhost"
-install -m 644 -o root -g root "$SCRIPTDIR/apache/aduc-vhost.conf" \
-	/etc/apache2/sites-available/aduc.meadowlark.org.conf
-a2ensite aduc.meadowlark.org >/dev/null 2>&1 || true
-if ! apache2ctl configtest 2>&1 | grep -q 'Syntax OK'; then
-	echo "ERROR: the vhost does not parse - disabling it and leaving the catch-all in place" >&2
-	a2dissite aduc.meadowlark.org >/dev/null 2>&1 || true
-	apache2ctl configtest
-fi
+echo "-- installing the virtual host reconciler"
+install -m 755 -o root -g root "$FORK/lam/deploy/lam-vhost-helper" /usr/local/sbin/lam-vhost-helper
+install -m 644 -o root -g root "$FORK/lam/deploy/cron.d/lam-vhost" /etc/cron.d/lam-vhost
+echo "   helper: /usr/local/sbin/lam-vhost-helper"
+echo "   cron:   /etc/cron.d/lam-vhost"
 
 # ---------------------------------------------------------------------------
-# 7. firewall
+# 7. the setting that drives it
+#
+# config.inc and mainmanage.php are owned by the package, so the change is
+# patched in rather than replaced - the same way templates/main.php is
+# handled. It is re-applied by deploy/reapply-after-upgrade.sh.
+# ---------------------------------------------------------------------------
+echo "-- adding the virtual host setting to LAM"
+python3 "$SCRIPTDIR/patch/apply-vhost-setting.py" "$WEBROOT"
+
+# ---------------------------------------------------------------------------
+# 8. firewall
 #
 # ufw denies incoming traffic by default and port 80 is not open, so the
 # name resolves but nothing reaches Apache. The rule matches the existing
@@ -197,7 +205,7 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 
 # ---------------------------------------------------------------------------
-# 8. restart
+# 9. restart
 # ---------------------------------------------------------------------------
 echo "-- restarting Apache"
 systemctl restart apache2

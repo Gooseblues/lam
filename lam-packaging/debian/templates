@@ -15,6 +15,15 @@ _Description: Alias name:
  access LAM at http(s)://localhost/lam. You may select an alias other than
  "lam".
 
+Template: ldap-account-manager/vhost
+Type: string
+Default: 
+_Description: Virtual host name:
+ LAM can be served under a host name of your choice, e.g. "lam.example.com".
+ The name must point to this machine. LAM writes an Apache virtual host for
+ it and serves LAM at the root of that name as well as under /lam.
+ Leave empty to serve LAM only under /lam.
+
 Template: ldap-account-manager/restart-webserver
 Type: boolean
 Default: true

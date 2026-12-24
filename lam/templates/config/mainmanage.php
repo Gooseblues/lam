@@ -280,6 +280,14 @@ if (isset($_POST['submitFormData'])) {
 		}
 		$cfg->allowedHostsSelfService = $allowedHostsSelfService;
 	}
+	// Meadowlark: virtual host setting (save)
+	$virtualHost = trim((string) ($_POST['virtualHost'] ?? ''));
+	if (($virtualHost !== '') && (!preg_match('/^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/', $virtualHost) || (strlen($virtualHost) > 253))) {
+		$errors[] = _('Please enter a valid host name.');
+	}
+	else {
+		$cfg->virtualHost = $virtualHost;
+	}
 	// set log level
 	$cfg->logLevel = intval($_POST['logLevel']);
 	// set log destination
@@ -640,6 +648,9 @@ if (isset($_POST['submitFormData'])) {
 		$row->add($certsTable);
 	}
 
+	// Meadowlark: virtual host setting (field)
+	$row->add(new htmlSubTitle(_("Web server")));
+	$row->add(new htmlResponsiveInputField(_("Virtual host name (leave empty to serve LAM only under its path)"), 'virtualHost', $cfg->virtualHost, null));
 	// password policy
 	$row->add(new htmlSubTitle(_("Password policy")));
 	$optionsPwdLength = [];

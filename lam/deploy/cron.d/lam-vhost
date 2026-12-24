@@ -1,0 +1,10 @@
+# Reconcile the Apache virtual host that serves LAM.
+#
+# LAM runs as www-data and cannot write /etc/apache2, so this root job
+# applies the "virtualHost" setting from LAM's configuration. It runs once
+# a minute, so a change made in the LAM settings takes effect shortly after
+# it is saved.
+#
+# Installed by deploy/install-debian.sh.
+MAILTO=""
+* * * * * root /usr/local/sbin/lam-vhost-helper >/dev/null 2>&1
