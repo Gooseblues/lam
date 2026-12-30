@@ -16,11 +16,26 @@ if [ ! -e $outFile ]; then
 	# add final new line to supress Debian warnings
 	echo "" >> $outFile
 
-  files=`ls style/*.css`
+  # The stylesheets in the 700_/750_ slots are the deployable ones: the
+  # Meadowlark theme and its mobile override. They are installed by
+  # deploy/install-debian.sh, so they stay editable and survive a package
+  # upgrade untouched.
+  #
+  # They must not be merged into the bundle. A merged copy is frozen inside
+  # the package-owned bundle at build time and out-specifies the runtime
+  # style block LAM emits for the server profile colours, so the colour
+  # pickers would save their values and the page would never change.
+  files=`ls style/*.css | grep -v '/7[0-9][0-9]_' || true`
   outFile=style/100_lam.${SOURCE_DATE_EPOCH}.min.css
 	cat $files | cleancss -o ${outFile}
   for file in $files; do
     mv $file debian/build-min/
+  done
+	# the deployable stylesheets are not part of the package
+  for file in style/7[0-9][0-9]_*.css; do
+    if [ -e "$file" ]; then
+      mv "$file" debian/build-min/
+    fi
   done
 	# add final new line to supress Debian warnings
 	echo "" >> $outFile

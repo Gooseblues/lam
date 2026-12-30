@@ -13,9 +13,24 @@
  * LAM loads every .css in lam/style/ alphabetically, so this file (700_*)
  * applies LAST and overrides upstream.
  *
- * Override the runtime :root with `html:root` — the inline :root emitted by
- * LamPageStyling::getMainStyleTag() beats a stylesheet :root at equal
- * specificity.
+ * The colour pickers in the server profile's "Styling" section write
+ * primary/secondary/background into the profile, and LAM emits them as an
+ * inline :root at runtime (LamPageStyling::getMainStyleTag()). LAM emits
+ * that block after the stylesheets, so at equal specificity it wins.
+ *
+ * That is why the token block below is at plain ":root" and not
+ * "html:root". It used to be "html:root", which out-specified the runtime
+ * block and pinned every colour: the pickers saved their values but the
+ * page never changed.
+ *
+ * So:
+ *   --mlh-brand-*   the literal Meadowlark palette, the fallback for the
+ *                   pages that do not emit LAM's runtime block
+ *   --mlh-*         the colours the rules actually use; the accent ones
+ *                   follow LAM's settings, so changing a colour in LAM
+ *                   changes the page
+ *   --lam-*         mapped onto LAM's own tokens, for the upstream rules
+ *                   that consume them
  *
  * Verified upstream selectors (LAM 9.8):
  *   div.lam-header  div.lam-header a  div.lam-header-menublock
@@ -67,15 +82,25 @@
 /* ---------------------------------------------------------------------------
  * Tokens
  * ------------------------------------------------------------------------ */
-html:root {
-	/* Amber, moved out of the sheet's terracotta range and darkened enough
-	 * to clear 4.5:1 as text on white. */
-	--mlh-amber: #b45309;
-	--mlh-amber-bright: #d97706;
-	--mlh-amber-tint: #fef3c7;
+:root {
+	/* The Meadowlark palette. Amber is moved out of the sheet's terracotta
+	 * range and darkened enough to clear 4.5:1 as text on white.
+	 *
+	 * These are the fallbacks for the pages that do not emit LAM's runtime
+	 * style block. A server profile carries the palette for the pages that
+	 * do, and LAM emits it as an inline :root after these stylesheets, so
+	 * the pickers in the profile's "Styling" section take effect. */
+	--mlh-brand-amber: #b45309;
+	--mlh-brand-amber-bright: #d97706;
+	--mlh-brand-ground: #f7f6f3;
+
+	/* The accent colours follow LAM's own settings. */
+	--mlh-amber: var(--lam-background-color-primary);
+	--mlh-amber-bright: var(--lam-background-color-secondary);
+	--mlh-amber-tint: color-mix(in srgb, var(--lam-background-color-primary) 12%, #ffffff);
 
 	/* Frame and surfaces — one tone step, no shadows */
-	--mlh-ground: #f7f6f3;
+	--mlh-ground: var(--lam-background-color-default);
 	--mlh-surface: #ffffff;
 	--mlh-raised: #f1f0ec;
 
@@ -93,20 +118,24 @@ html:root {
 	--mlh-positive: #1e7b4f;
 	--mlh-negative: #c4242a;
 
-	/* Map onto LAM's own tokens */
-	--lam-background-color-primary: var(--mlh-amber);
+	/* Map onto LAM's own tokens. The brand literals are the fallback for the
+	 * pages that do not emit LAM's runtime block; where LAM does emit it,
+	 * its values win because that block comes later in the document.
+	 * LAM emits 20 tokens, and those are the ones a server profile can
+	 * change - the rest stay with the theme. */
+	--lam-background-color-primary: var(--mlh-brand-amber);
 	--lam-text-color-primary: #ffffff;
-	--lam-border-color-primary: var(--mlh-amber);
-	--lam-background-color-secondary: var(--mlh-amber-bright);
+	--lam-border-color-primary: var(--mlh-brand-amber);
+	--lam-background-color-secondary: var(--mlh-brand-amber-bright);
 	--lam-text-color-secondary: #131416;
-	--lam-border-color-secondary: var(--mlh-amber-bright);
-	--lam-background-color-default: var(--mlh-ground);
+	--lam-border-color-secondary: var(--mlh-brand-amber-bright);
+	--lam-background-color-default: var(--mlh-brand-ground);
 	--lam-text-color-default: var(--mlh-text);
 	--lam-border-color: var(--mlh-border);
 	--lam-input-bg-color: var(--mlh-surface);
 	--lam-table-background-color-bright: var(--mlh-surface);
 	--lam-table-background-color-dark: var(--mlh-raised);
-	--lam-table-background-color-hover: var(--mlh-amber);
+	--lam-table-background-color-hover: var(--mlh-brand-amber);
 	--lam-table-text-color-hover: #ffffff;
 	--lam-table-border-color: var(--mlh-rule);
 	--lam-text-color-ok: var(--mlh-positive);
@@ -116,12 +145,13 @@ html:root {
 	--lam-text-color-danger-hover: #ffffff;
 	--lam-background-color-danger-hover: #a01b21;
 	--lam-background-color-primary-hover: var(--mlh-amber);
-	--lam-whitepages-color-primary: var(--mlh-amber);
-	--lam-whitepages-color-background: var(--mlh-ground);
+	--lam-whitepages-color-primary: var(--mlh-brand-amber);
+	--lam-whitepages-color-background: var(--mlh-brand-ground);
 	--lam-whitepages-color-border: var(--mlh-border);
 	--lam-whitepages-color-card: var(--mlh-surface);
 	--lam-default-border-radius: 6px;
 }
+
 
 /* ---------------------------------------------------------------------------
  * Type
